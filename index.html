@@ -305,7 +305,7 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}re
 function save(){persist();schedulePush();}
 
 /* ---------- auto sync (Google Apps Script web app) ---------- */
-const SYNC_URL='';
+const SYNC_URL='https://script.google.com/macros/s/AKfycbz379SmRiv899vBBQiDm5zg5dBTefVBhha0o-LsLgKpPnGvuXQFYZGc-kvdnPeKaoxK/exec';
 const sync={on:!!SYNC_URL,ok:null,at:0,busy:false,dirty:false,t:0};
 function schedulePush(){if(!sync.on)return;sync.dirty=true;clearTimeout(sync.t);sync.t=setTimeout(pushNow,700);}
 function applyRemote(o){if(!o||o.error)throw new Error('bad');const n=mergeIn(o);sync.ok=true;sync.at=Date.now();if(n)persist();else renderShare();return n;}
