@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#24493d">
+<title>那須コテージ旅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+/* Layout: one phone column; three views (しおり / 買い物 / 割り勘) switched by a bottom tab bar. */
+:root{
+  --plaster:#f6f4ef; --card:#ffffff; --hinoki:#d8b98a; --hinoki-soft:#efe3cf;
+  --ink:#1f2622; --muted:#6b6f68; --sofa:#24493d; --sofa-ink:#ffffff; --ember:#c8622b; --line:#e3ddd2; --plus:#2f7a55; --minus:#b5482a;
+  --font:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --plaster:#151a17; --card:#1e2420; --hinoki:#b8946a; --hinoki-soft:#2c2a24;
+  --ink:#ece8e0; --muted:#a3a59e; --sofa:#5f9a83; --sofa-ink:#0f1512; --ember:#e9864d; --line:#2f3631; --plus:#6cc497; --minus:#ef8a6a; color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--plaster);color:var(--ink);font-family:var(--font);font-weight:500;font-size:15px;line-height:1.55;margin:0}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px);display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-size:12px;color:var(--muted)}
+h1{margin:0;font-size:24px;font-weight:900;letter-spacing:.03em}
+h2.sec{font-size:13px;letter-spacing:.14em;color:var(--muted);margin:6px 0 -4px;font-weight:700}
+.note{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:16px;font-weight:900;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h3 small{font-size:12px;color:var(--muted);font-weight:500}
+.dark{background:var(--sofa);color:var(--sofa-ink);border:0}
+.dark h3 small,.dark .note{color:inherit;opacity:.85}
+input[type=text],input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:var(--plaster);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;min-width:0}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--ember);outline-offset:1px}
+.btn{appearance:none;font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 16px;background:var(--ember);color:#fff;cursor:pointer;font-size:15px;text-align:center;text-decoration:none}
+.btn:disabled{opacity:.45}
+.btn.line{background:#06c755}
+.btn.ghost{background:transparent;color:var(--sofa);border:1px solid var(--sofa);padding:7px 14px;font-size:13.5px;border-radius:999px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--plaster);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--sofa);border-color:var(--sofa);color:var(--sofa-ink);font-weight:700}
+
+/* tab bar */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav.tabs a{flex:1;max-width:187px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 9px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:700}
+nav.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a[aria-current="page"]{color:var(--sofa)}
+nav.tabs a[aria-current="page"] svg{stroke-width:2.4}
+
+/* guide */
+.hero{background:var(--sofa);color:var(--sofa-ink);border-radius:20px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-30px;bottom:-40px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(232,148,80,.55),rgba(232,148,80,0) 65%)}
+.hero h1{font-size:28px}
+.hero .lab{font-size:12px;letter-spacing:.1em;opacity:.85;margin-top:10px}
+.hero .big{font-size:20px;font-weight:900;line-height:1.35;position:relative;z-index:1}
+.hero .sub{font-size:13px;opacity:.9;position:relative;z-index:1}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.day header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:11px 16px;background:var(--hinoki-soft);flex-wrap:wrap}
+.day header b{font-size:18px;font-weight:900}
+.day header span{font-size:13px;color:var(--muted)}
+.tl{list-style:none;margin:0;padding:4px 16px 10px}
+.tl li{display:grid;grid-template-columns:80px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.tl li:last-child{border-bottom:0}
+.tl .t{font-weight:700;color:var(--sofa);font-size:14px;font-variant-numeric:tabular-nums}
+.tl .d{min-width:0}
+.tl .d small{display:block;color:var(--muted);font-size:12.5px}
+.tl li.past{opacity:.45}
+.tl li.next .t::after{content:"つぎ";display:inline-block;margin-left:6px;background:var(--ember);color:#fff;border-radius:6px;font-size:10px;padding:0 5px;vertical-align:2px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
+dt{color:var(--muted);font-size:12.5px;padding-top:2px;white-space:nowrap}
+dd{margin:0;min-width:0}
+.hl{color:var(--ember);font-weight:700}
+ul.plain{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;font-size:14px}
+
+/* shop */
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;font-variant-numeric:tabular-nums}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--hinoki-soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sofa);width:0;transition:width .3s}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+.addrow{display:flex;gap:8px}
+.addrow .btn{padding:0 16px;border-radius:10px;white-space:nowrap}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.list header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 16px;background:var(--hinoki-soft)}
+.list header b{font-size:16px;font-weight:900}
+.list header span{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.list ul{list-style:none;margin:0;padding:2px 8px}
+.list li{display:flex;align-items:center;gap:6px;border-bottom:1px dashed var(--line)}
+.list li:last-child{border-bottom:0}
+.tick{appearance:none;flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);background:transparent;border:0;padding:10px 8px;cursor:pointer}
+.box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--hinoki);display:grid;place-items:center;font-size:13px;color:transparent}
+.tick[aria-pressed="true"] .box{background:var(--sofa);border-color:var(--sofa);color:var(--sofa-ink)}
+.tick .nm{min-width:0;overflow-wrap:anywhere}
+.tick[aria-pressed="true"] .nm{color:var(--muted);text-decoration:line-through}
+.tick .nm small{display:block;font-size:11.5px;color:var(--muted)}
+.del{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:6px}
+.del.armed{color:var(--minus);font-weight:700}
+.empty{padding:12px 16px;font-size:13px;color:var(--muted);margin:0}
+
+/* pay */
+.sumrow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.sum{text-align:right;font-variant-numeric:tabular-nums}
+.sum b{display:block;font-size:22px;font-weight:900}
+.sum span{font-size:12px;color:var(--muted)}
+.pay{display:flex;align-items:center;gap:8px;font-size:15px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.18);flex-wrap:wrap}
+.pay:last-child{border-bottom:0}
+.pay .arrow{opacity:.75;font-size:13px}
+.pay .amt{margin-left:auto;font-weight:900;font-size:17px;font-variant-numeric:tabular-nums}
+.bal{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;font-size:14px;font-variant-numeric:tabular-nums}
+.bal .h{font-size:11.5px;color:var(--muted)}
+.bal .r{text-align:right;color:var(--muted)}
+.bal .p{color:var(--plus);font-weight:700;text-align:right}.bal .m{color:var(--minus);font-weight:700;text-align:right}.bal .z{color:var(--muted);text-align:right}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.err{color:var(--minus);font-size:12.5px;min-height:1em}
+ul.ledger{list-style:none;margin:0;padding:0}
+ul.ledger li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+ul.ledger li:last-child{border-bottom:0}
+.lt{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.la{font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.lm{font-size:12px;color:var(--muted);min-width:0}
+details summary{cursor:pointer;font-weight:900}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);transform:translateX(-50%);background:var(--ink);color:var(--plaster);padding:9px 14px;border-radius:10px;font-size:13px;z-index:30;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- ================= しおり ================= -->
+<main class="wrap" id="v-guide">
+  <section class="hero" aria-live="polite">
+    <span class="eyebrow" style="color:inherit;opacity:.85">2026年12月4日(金)〜6日(日)・大人7人</span>
+    <h1>那須コテージ旅</h1>
+    <span class="lab" id="nowLab">いまの予定</span>
+    <span class="big" id="nowBig">　</span>
+    <span class="sub" id="nowSub"></span>
+  </section>
+
+  <h2 class="sec">スケジュール</h2>
+  <article class="day">
+    <header><b>12/4(金)</b><span>移動の日</span></header>
+    <ul class="tl">
+      <li data-at="2026-12-04T21:00"><span class="t">21:00ごろ</span><span class="d">東京を出発<small>車1台・5人</small></span></li>
+      <li data-at="2026-12-05T00:00"><span class="t">24〜25時</span><span class="d">那須の友人宅に到着、そのまま泊まる<small>夜中の道は凍ることがあるのでゆっくり</small></span></li>
+    </ul>
+  </article>
+  <article class="day">
+    <header><b>12/5(土)</b><span>晴れ時々くもり 17℃ / 0℃</span></header>
+    <ul class="tl">
+      <li data-at="2026-12-05T10:00"><span class="t">午前〜昼</span><span class="d">友人の案内で買い物とランチ<small>2人が合流して車2台に</small></span></li>
+      <li data-at="2026-12-05T13:30"><span class="t">午後</span><span class="d">夕食の食材・調味料・翌朝の朝食を買う<small>部屋に調味料はない</small></span></li>
+      <li data-at="2026-12-05T15:30"><span class="t">16:00前</span><span class="d">フロントでチェックインの手続き<small>手続きは7:00からできる</small></span></li>
+      <li data-at="2026-12-05T16:00"><span class="t">16:00</span><span class="d">別荘へ<small>フロントから車で10分以内</small></span></li>
+      <li data-at="2026-12-05T18:00"><span class="t">夜</span><span class="d">みんなで夕食を作る・暖炉・露天風呂<small>22時を過ぎたら外では静かに</small></span></li>
+    </ul>
+  </article>
+  <article class="day">
+    <header><b>12/6(日)</b><span>くもり時々雨 12℃ / 7℃</span></header>
+    <ul class="tl">
+      <li data-at="2026-12-06T10:00"><span class="t">10:00</span><span class="d">チェックアウト<small>手続きはフロントで</small></span></li>
+      <li data-at="2026-12-06T11:00"><span class="t">10:30ごろ</span><span class="d">ブランチ（朝食と昼食をまとめて）</span></li>
+      <li data-at="2026-12-06T13:00"><span class="t">13:00ごろ</span><span class="d">帰る<small>雨の予報。傘を持って</small></span></li>
+    </ul>
+  </article>
+  <p class="note">天気は12月3日夜に発表された予報（tenki.jp 那須町）です。出発前にもう一度確認してください。</p>
+
+  <h2 class="sec">宿</h2>
+  <section class="card">
+    <h3>TOWAピュアコテージ</h3>
+    <div class="note" style="margin-top:-6px">檜のいえ NASU-シリーズ（露天風呂付きの一戸建て・素泊まり）</div>
+    <dl>
+      <dt>住所</dt><dd id="addr">栃木県那須郡那須町高久乙3375</dd>
+      <dt>最初に</dt><dd>フロントで手続き。別荘へはそこから車で10分以内</dd>
+      <dt>時間</dt><dd>部屋に入れるのは <b>16:00</b>／チェックアウト <b>10:00</b></dd>
+      <dt>駐車場</dt><dd>2台分（2台とも別荘に停められる）</dd>
+      <dt>特典</dt><dd>那須ハイランドパーク・りんどう湖ファミリー牧場が入園無料（手続きのときにもらう）</dd>
+    </dl>
+    <div class="btns">
+      <button class="btn ghost" id="copyAddr" type="button">住所をコピー</button>
+      <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=%E6%A0%83%E6%9C%A8%E7%9C%8C%E9%82%A3%E9%A0%88%E9%83%A1%E9%82%A3%E9%A0%88%E7%94%BA%E9%AB%98%E4%B9%85%E4%B9%993375" target="_blank" rel="noopener">地図を開く</a>
+      <a class="btn ghost" href="https://www.pure-cottages.jp/plan/363" target="_blank" rel="noopener">宿のページ</a>
+      <a class="btn ghost" href="https://tenki.jp/forecast/3/12/4120/9407/10days.html" target="_blank" rel="noopener">那須の天気</a>
+    </div>
+    <p class="note">カーナビによっては違う場所に案内されることがあるそうです。地図アプリで確認しながら向かってください。</p>
+  </section>
+  <section class="card">
+    <h3>部屋にあるもの</h3>
+    <dl>
+      <dt>設備</dt><dd>露天風呂、暖炉（薪ストーブ）、エアコン、テレビ、ドライヤー、Wi-Fi</dd>
+      <dt>キッチン</dt><dd>冷蔵庫、炊飯器、電子レンジ、電気ケトル、7人分の食器、<span class="hl">フライパン1つ・片手鍋1つ・包丁とまな板1セットだけ</span></dd>
+      <dt>お風呂</dt><dd>シャンプー、リンス、ボディソープ、歯ブラシ、タオル</dd>
+      <dt>ないもの</dt><dd><span class="hl">調味料・浴衣・部屋着</span>。調理器具の貸し出しもない</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h3>守ること</h3>
+    <ul class="plain">
+      <li>花火・キャンドル・焚き火は禁止</li>
+      <li>室内と敷地内は禁煙</li>
+      <li>22時を過ぎたら、外での話し声やBBQはやめる</li>
+      <li>暖炉の薪と使い方はフロントで確認する</li>
+      <li>部屋の清掃は入らないので、ゴミはまとめておく</li>
+    </ul>
+  </section>
+</main>
+
+<!-- ================= 買い物 ================= -->
+<main class="wrap" id="v-shop" hidden>
+  <div><div class="eyebrow">那須コテージ旅</div><h1>買い物と持ち物</h1></div>
+  <div class="prog"><div class="bar"><i id="bar"></i></div><span id="progTxt">0 / 0</span></div>
+  <form class="card" id="addForm" novalidate>
+    <div class="addrow">
+      <input type="text" id="aName" placeholder="追加するもの（例：鍋の具材）" maxlength="40" autocomplete="off" aria-label="追加するもの">
+      <button class="btn" type="submit">追加</button>
+    </div>
+    <div class="chips" id="aCat"></div>
+  </form>
+  <div id="lists" style="display:flex;flex-direction:column;gap:12px"></div>
+  <div style="display:flex;justify-content:flex-end"><button class="btn ghost" type="button" id="clearDone">チェック済みを消す</button></div>
+  <p class="note">部屋にあるのはフライパン1つ・片手鍋1つ・包丁とまな板1セットだけで、調味料はありません。7人分を作るなら、鍋やカセットコンロを友人宅から借りると楽です。</p>
+  <section class="card dark sharebox"></section>
+</main>
+
+<!-- ================= 割り勘 ================= -->
+<main class="wrap" id="v-pay" hidden>
+  <div class="sumrow">
+    <div><div class="eyebrow">那須コテージ旅</div><h1>割り勘</h1></div>
+    <div class="sum"><b id="total">0円</b><span id="avg">1人あたり 0円</span></div>
+  </div>
+  <section class="card dark">
+    <h3>精算のしかた <small>この送金で全員ぴったり</small></h3>
+    <div id="settle"></div>
+  </section>
+  <form class="card" id="payForm" novalidate>
+    <h3>支払いを追加</h3>
+    <div class="two">
+      <label class="f">内容<input type="text" id="fTitle" placeholder="例：夕食の食材" maxlength="40" autocomplete="off"></label>
+      <label class="f">金額（円）<input type="number" id="fAmount" inputmode="numeric" min="1" step="1" placeholder="12000"></label>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span class="note">払った人</span><div class="chips" id="payer"></div></div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <span class="note">誰の分か　<button type="button" class="chip" id="allBtn" style="padding:1px 10px;font-size:12px">全員にする</button></span>
+      <div class="chips" id="forWho"></div>
+    </div>
+    <div class="err" id="fErr" role="alert"></div>
+    <button class="btn" type="submit">追加する</button>
+  </form>
+  <section class="card">
+    <h3>ひとりずつの収支 <small>＋は受け取る、−は払う</small></h3>
+    <div class="bal" id="bal"></div>
+  </section>
+  <section class="card">
+    <h3>支払いの記録 <small id="count">0件</small></h3>
+    <ul class="ledger" id="ledger"></ul>
+    <p class="note" id="ledgerEmpty">宿代・ガソリン代・高速代・買い物など、立て替えたものを全部入れておくと、最後にまとめて精算できます。</p>
+  </section>
+  <section class="card">
+    <details>
+      <summary>メンバーの名前</summary>
+      <div class="names" id="names"></div>
+      <div class="btns" style="margin-top:10px;align-items:center"><button class="btn ghost" type="button" id="saveNames">名前を保存</button><span class="note" id="namesMsg"></span></div>
+    </details>
+  </section>
+  <section class="card dark sharebox"></section>
+</main>
+
+<nav class="tabs" aria-label="画面の切り替え">
+  <a href="#guide" data-v="guide"><svg viewBox="0 0 24 24"><path d="M4 5h11l5 5v9H4z"/><path d="M8 10h6M8 14h8"/></svg>しおり</a>
+  <a href="#shop" data-v="shop"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/><path d="M9.5 13l2 2 3.5-4"/></svg>買い物</a>
+  <a href="#pay" data-v="pay"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3"/></svg>割り勘</a>
+</nav>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+'use strict';
+const KEY='nasu2612-v1', N=7;
+const DEF_NAMES=['きよし','よしと','りょう','こうよう','あいか','はるか','まこ'];
+const CATS=[{k:'dinner',t:'12/5 夕食（コテージ）'},{k:'morning',t:'12/6 朝'},{k:'basic',t:'調味料・消耗品'},{k:'bring',t:'持ち物'}];
+const DEF_ITEMS=[
+ ['s01','dinner','夕食のメニューを決める','友人と相談'],['s02','dinner','メインの食材',''],['s03','dinner','飲み物・お酒',''],['s04','dinner','氷',''],
+ ['s05','morning','軽い朝ごはん（パン・コーヒーなど）','ブランチは外で食べる予定'],
+ ['s06','basic','塩・こしょう',''],['s07','basic','しょうゆ',''],['s08','basic','サラダ油',''],['s09','basic','砂糖',''],['s10','basic','ポン酢・タレ',''],['s11','basic','ゴミ袋',''],['s12','basic','ラップ・アルミホイル',''],
+ ['s13','bring','鍋・カセットコンロ','友人宅から借りられるか聞く'],['s14','bring','パジャマ・部屋着','浴衣はない'],['s15','bring','防寒具','夜は0℃近く'],['s16','bring','雨具','12/6は雨の予報'],['s17','bring','スマホの充電器','']
+];
+const $=id=>document.getElementById(id);
+function el(tag,props,...kids){const e=document.createElement(tag);if(props)for(const k in props){if(k==='class')e.className=props[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k]);}kids.flat().forEach(k=>{if(k==null||k==='')return;e.append(k instanceof Node?k:document.createTextNode(String(k)));});return e;}
+const yen=n=>n.toLocaleString('ja-JP')+'円';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600);}
+
+/* ---------- state: every record carries u (updated ms) so copies can be merged ---------- */
+function fresh(){
+  const it={};DEF_ITEMS.forEach((d,i)=>it[d[0]]={id:d[0],c:d[1],n:d[2],o:d[3],d:0,t:i,u:0});
+  return {it,ex:{},nm:{v:DEF_NAMES.slice(),u:0}};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){S=null;}
+if(!S||!S.it){S=fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}renderAll();}
+function mergeIn(o){
+  let n=0;
+  ['it','ex'].forEach(k=>{const src=(o&&o[k])||{};for(const id in src){const r=src[id];if(!r||typeof r!=='object')continue;const cur=S[k][id];if(!cur||(Number(r.u)||0)>(Number(cur.u)||0)){S[k][id]=r;n++;}}});
+  if(o&&o.nm&&Array.isArray(o.nm.v)&&(Number(o.nm.u)||0)>(Number(S.nm.u)||0)){S.nm={v:o.nm.v.slice(0,N).map(x=>String(x||'').slice(0,12)),u:o.nm.u};n++;}
+  return n;
+}
+const live=k=>Object.values(S[k]).filter(r=>!r.x);
+const nm=i=>(S.nm.v[i]||'').trim()||`${i+1}人目`;
+
+/* ---------- share link (state packed into the URL) ---------- */
+function b64u(bytes){let s='';bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function unb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(s);return Uint8Array.from(bin,c=>c.charCodeAt(0));}
+async function pack(obj){
+  const raw=new TextEncoder().encode(JSON.stringify(obj));
+  if(window.CompressionStream){try{const cs=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u(new Uint8Array(await new Response(cs).arrayBuffer()));}catch(e){}}
+  return 'j'+b64u(raw);
+}
+async function unpack(s){
+  const bytes=unb64u(s.slice(1));
+  if(s[0]==='z'){const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(ds).text());}
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+async function shareUrl(){return location.origin+location.pathname+'#s='+await pack(S);}
+async function doShare(kind){
+  const url=await shareUrl();
+  const text='那須コテージ旅の最新データです。開くと自分の画面に取り込まれます。';
+  if(kind==='line'){location.href='https://line.me/R/share?text='+encodeURIComponent(text+'\n'+url);return;}
+  try{await navigator.clipboard.writeText(url);toast('共有リンクをコピーしました。LINEなどに貼ってください');}
+  catch(e){prompt('このリンクをコピーしてください',url);}
+}
+async function readHash(){
+  const h=location.hash;
+  if(!h.startsWith('#s=')) return false;
+  try{const o=await unpack(h.slice(3));const n=mergeIn(o);save();toast(n?`共有データを取り込みました（${n}件の更新）`:'共有データはすでに取り込み済みです');}
+  catch(e){toast('共有リンクを読み込めませんでした。リンクが途中で切れていないか確認してください');}
+  history.replaceState(null,'',location.pathname+'#'+(localStorage.getItem(KEY+'-tab')||'pay'));
+  return true;
+}
+function renderShare(){
+  document.querySelectorAll('.sharebox').forEach(b=>{
+    b.replaceChildren(
+      el('h3',null,'みんなと共有'),
+      el('p',{class:'note',style:'margin:0'},'入力した内容は、このスマホにだけ保存されます。変えたら「LINEで送る」でグループに送ってください。リンクを開いた人の画面に、新しい内容が取り込まれます（消したものも反映されます）。'),
+      el('div',{class:'btns'},
+        el('button',{type:'button',class:'btn line',onclick:()=>doShare('line')},'LINEで送る'),
+        el('button',{type:'button',class:'btn ghost',style:'color:inherit;border-color:currentColor',onclick:()=>doShare('copy')},'リンクをコピー'))
+    );
+  });
+}
+
+/* ---------- views ---------- */
+const VIEWS=['guide','shop','pay'];
+function showView(){
+  let v=location.hash.slice(1);if(!VIEWS.includes(v))v=localStorage.getItem(KEY+'-tab')||'guide';if(!VIEWS.includes(v))v='guide';
+  VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
+  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  try{localStorage.setItem(KEY+'-tab',v);}catch(e){}
+  window.scrollTo(0,0);
+}
+
+/* guide: now / next */
+const tl=[...document.querySelectorAll('.tl li')].map(li=>({li,at:new Date(li.dataset.at+':00+09:00')}));
+function renderNow(){
+  const now=new Date(),start=new Date('2026-12-04T21:00:00+09:00'),end=new Date('2026-12-06T15:00:00+09:00');
+  let next=null;tl.forEach(o=>{o.li.classList.remove('past','next');if(o.at<=now)o.li.classList.add('past');else if(!next)next=o;});
+  if(next)next.li.classList.add('next');
+  const lab=$('nowLab'),big=$('nowBig'),sub=$('nowSub');
+  if(now<start){const ms=start-now,h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);lab.textContent='出発まで';big.textContent=h>=24?`あと${Math.floor(h/24)}日と${h%24}時間`:`あと${h}時間${m}分`;sub.textContent='12/4(金) 21:00ごろ 東京を出発';}
+  else if(now>end){lab.textContent='おつかれさま';big.textContent='那須コテージ旅、無事に終了';sub.textContent='割り勘の精算を忘れずに';}
+  else if(next){lab.textContent='つぎの予定';big.textContent=next.li.querySelector('.t').textContent+'　'+next.li.querySelector('.d').childNodes[0].textContent.trim();const s=next.li.querySelector('small');sub.textContent=s?s.textContent:'';}
+  else{lab.textContent='いまの予定';big.textContent='帰り道、安全運転で';sub.textContent='';}
+}
+
+/* shop */
+let curCat='dinner';
+function renderShop(){
+  const items=live('it'),done=items.filter(x=>x.d).length;
+  $('bar').style.width=items.length?(done/items.length*100)+'%':'0';
+  $('progTxt').textContent=`${done} / ${items.length}`;
+  $('clearDone').hidden=!done;
+  $('aCat').replaceChildren(...CATS.map(c=>el('button',{type:'button',class:'chip','aria-pressed':String(curCat===c.k),onclick:()=>{curCat=c.k;renderShop();}},c.t)));
+  $('lists').replaceChildren(...CATS.map(c=>{
+    const list=items.filter(x=>x.c===c.k).sort((a,b)=>(a.d-b.d)||(a.t-b.t));
+    const ul=el('ul');
+    list.forEach(x=>{
+      const tick=el('button',{type:'button',class:'tick','aria-pressed':String(!!x.d),onclick:()=>{x.d=x.d?0:1;x.u=Date.now();save();}},el('span',{class:'box','aria-hidden':'true'},'✓'),el('span',{class:'nm'},x.n,x.o?el('small',null,x.o):''));
+      const del=el('button',{type:'button',class:'del'},'消す');
+      del.addEventListener('click',()=>{if(!del.classList.contains('armed')){del.classList.add('armed');del.textContent='消す？';setTimeout(()=>{del.classList.remove('armed');del.textContent='消す';},3000);return;}x.x=1;x.u=Date.now();save();});
+      ul.append(el('li',null,tick,del));
+    });
+    return el('section',{class:'list'},el('header',null,el('b',null,c.t),el('span',null,`${list.filter(x=>x.d).length} / ${list.length}`)),list.length?ul:el('p',{class:'empty'},'まだ何もありません。上の欄から追加できます。'));
+  }));
+}
+$('addForm').addEventListener('submit',e=>{e.preventDefault();const v=$('aName').value.trim().slice(0,40);if(!v)return;const id='i'+uid();S.it[id]={id,c:curCat,n:v,o:'',d:0,t:Date.now(),u:Date.now()};$('aName').value='';save();});
+$('clearDone').addEventListener('click',()=>{const now=Date.now();live('it').filter(x=>x.d).forEach(x=>{x.x=1;x.u=now;});save();});
+
+/* pay */
+let payer=0,forWho=new Set([...Array(N).keys()]);
+function balances(){
+  const paid=Array(N).fill(0),owe=Array(N).fill(0);
+  for(const x of live('ex')){const who=(x.f||[]).filter(i=>i>=0&&i<N);const amt=Math.round(Number(x.a)||0);if(!who.length||amt<=0)continue;
+    paid[x.p]+=amt;const base=Math.floor(amt/who.length);let r=amt-base*who.length;who.forEach(i=>{owe[i]+=base+(r>0?1:0);if(r>0)r--;});}
+  return {paid,net:paid.map((p,i)=>p-owe[i])};
+}
+function settle(net){
+  const cr=[],dr=[];net.forEach((v,i)=>{if(v>0)cr.push({i,v});else if(v<0)dr.push({i,v:-v});});
+  cr.sort((a,b)=>b.v-a.v);dr.sort((a,b)=>b.v-a.v);const out=[];let a=0,b=0;
+  while(a<dr.length&&b<cr.length){const m=Math.min(dr[a].v,cr[b].v);out.push({from:dr[a].i,to:cr[b].i,amt:m});dr[a].v-=m;cr[b].v-=m;if(!dr[a].v)a++;if(!cr[b].v)b++;}
+  return out;
+}
+function renderPay(){
+  const ex=live('ex'),{paid,net}=balances();
+  const total=ex.reduce((s,x)=>s+(Math.round(Number(x.a))||0),0);
+  $('total').textContent=yen(total);$('avg').textContent='1人あたり '+yen(Math.round(total/N));
+  const plan=settle(net);
+  $('settle').replaceChildren(...(!ex.length?[el('p',{class:'note',style:'margin:0;font-size:13.5px'},'まだ支払いがありません。下のフォームで、誰がいくら払ったかを入れてください。')]
+    :!plan.length?[el('p',{class:'note',style:'margin:0;font-size:13.5px'},'全員ぴったり。送金はいりません。')]
+    :plan.map(p=>el('div',{class:'pay'},el('b',null,nm(p.from)),el('span',{class:'arrow'},'→'),el('b',null,nm(p.to)),el('span',{class:'arrow'},'に送る'),el('span',{class:'amt'},yen(p.amt))))));
+  const bal=[el('span',{class:'h'},'名前'),el('span',{class:'h r'},'払った'),el('span',{class:'h r'},'収支')];
+  for(let i=0;i<N;i++){const v=net[i];bal.push(el('span',null,nm(i)),el('span',{class:'r'},yen(paid[i])),el('span',{class:v>0?'p':v<0?'m':'z'},(v>0?'+':v<0?'−':'')+yen(Math.abs(v))));}
+  $('bal').replaceChildren(...bal);
+  $('payer').replaceChildren(...[...Array(N).keys()].map(i=>el('button',{type:'button',class:'chip','aria-pressed':String(payer===i),onclick:()=>{payer=i;renderPay();}},nm(i))));
+  $('forWho').replaceChildren(...[...Array(N).keys()].map(i=>el('button',{type:'button',class:'chip','aria-pressed':String(forWho.has(i)),onclick:()=>{forWho.has(i)?forWho.delete(i):forWho.add(i);renderPay();}},nm(i))));
+  const list=ex.slice().sort((a,b)=>b.t-a.t);
+  $('count').textContent=list.length+'件';$('ledgerEmpty').hidden=list.length>0;
+  $('ledger').replaceChildren(...list.map(x=>{
+    const who=x.f||[];const d=new Date(x.t);
+    const del=el('button',{type:'button',class:'del',style:'text-align:right;padding:0'},'消す');
+    del.addEventListener('click',()=>{if(!del.classList.contains('armed')){del.classList.add('armed');del.textContent='本当に消す';setTimeout(()=>{del.classList.remove('armed');del.textContent='消す';},3000);return;}x.x=1;x.u=Date.now();save();});
+    return el('li',null,el('span',{class:'lt'},x.n||'支払い'),el('span',{class:'la'},yen(Math.round(Number(x.a)||0))),
+      el('span',{class:'lm'},`${nm(x.p)}が払った／${who.length===N?'全員':who.map(nm).join('・')}の分（${who.length}人）　${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`),del);
+  }));
+  const box=$('names');
+  if(!box.dataset.dirty){box.replaceChildren(...[...Array(N).keys()].map(i=>{const inp=el('input',{type:'text',id:'name'+i,maxlength:'12',placeholder:`${i+1}人目`,autocomplete:'off','aria-label':`${i+1}人目の名前`});inp.value=S.nm.v[i]||'';inp.addEventListener('input',()=>box.dataset.dirty='1');return inp;}));}
+}
+$('allBtn').addEventListener('click',()=>{forWho=new Set([...Array(N).keys()]);renderPay();});
+$('payForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('fTitle').value.trim().slice(0,40),amount=Math.round(Number($('fAmount').value));
+  if(!amount||amount<=0){$('fErr').textContent='金額を1円以上で入れてください。';return;}
+  if(!forWho.size){$('fErr').textContent='「誰の分か」を1人以上えらんでください。';return;}
+  $('fErr').textContent='';const id='e'+uid(),now=Date.now();
+  S.ex[id]={id,n:title||'支払い',a:amount,p:payer,f:[...forWho].sort((a,b)=>a-b),t:now,u:now};
+  $('fTitle').value='';$('fAmount').value='';save();toast('追加しました。終わったら「LINEで送る」で共有してください');
+});
+$('saveNames').addEventListener('click',()=>{S.nm={v:[...Array(N).keys()].map(i=>$('name'+i).value.trim().slice(0,12)),u:Date.now()};delete $('names').dataset.dirty;$('namesMsg').textContent='保存しました';save();});
+
+$('copyAddr').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('addr').textContent);toast('住所をコピーしました');}catch(e){toast('住所を長押ししてコピーしてください');}});
+
+function renderAll(){renderShop();renderPay();renderShare();}
+window.addEventListener('hashchange',async()=>{await readHash();showView();});
+(async()=>{await readHash();renderAll();renderNow();showView();setInterval(renderNow,30000);})();
+})();
+</script>
+</body>
+</html>
