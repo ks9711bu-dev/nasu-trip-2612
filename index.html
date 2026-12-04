@@ -301,7 +301,37 @@ function fresh(){
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){S=null;}
 if(!S||!S.it){S=fresh();}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}renderAll();}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}renderAll();}
+function save(){persist();schedulePush();}
+
+/* ---------- auto sync (Google Apps Script web app) ---------- */
+const SYNC_URL='';
+const sync={on:!!SYNC_URL,ok:null,at:0,busy:false,dirty:false,t:0};
+function schedulePush(){if(!sync.on)return;sync.dirty=true;clearTimeout(sync.t);sync.t=setTimeout(pushNow,700);}
+function applyRemote(o){if(!o||o.error)throw new Error('bad');const n=mergeIn(o);sync.ok=true;sync.at=Date.now();if(n)persist();else renderShare();return n;}
+function syncFail(){sync.ok=false;renderShare();}
+async function pushNow(){
+  if(sync.busy){sync.t=setTimeout(pushNow,700);return;}
+  sync.busy=true;sync.dirty=false;
+  try{const r=await fetch(SYNC_URL,{method:'POST',body:JSON.stringify(S)});applyRemote(await r.json());}
+  catch(e){sync.dirty=true;syncFail();}
+  finally{sync.busy=false;}
+}
+async function pullNow(){
+  if(!sync.on||sync.busy)return;
+  if(sync.dirty){pushNow();return;}
+  sync.busy=true;
+  try{const r=await fetch(SYNC_URL+(SYNC_URL.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});const o=await r.json();if(!sync.dirty)applyRemote(o);}
+  catch(e){syncFail();}
+  finally{sync.busy=false;}
+}
+function startSync(){
+  if(!sync.on)return;
+  pushNow();
+  setInterval(()=>{if(document.visibilityState==='visible')pullNow();},10000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullNow();});
+  window.addEventListener('online',()=>pushNow());
+}
 function mergeIn(o){
   let n=0;
   ['it','ex'].forEach(k=>{const src=(o&&o[k])||{};for(const id in src){const r=src[id];if(!r||typeof r!=='object')continue;const cur=S[k][id];if(!cur||(Number(r.u)||0)>(Number(cur.u)||0)){S[k][id]=r;n++;}}});
@@ -341,6 +371,20 @@ async function readHash(){
   return true;
 }
 function renderShare(){
+  if(sync.on){
+    const hm=t=>new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+    const msg=sync.ok===false?'同期できていません。電波のよい場所で開き直すと、自動で送り直します。':sync.ok?`みんなと自動で同期しています（最終 ${hm(sync.at)}）`:'みんなのデータを読み込み中…';
+    document.querySelectorAll('.sharebox').forEach(b=>{
+      b.replaceChildren(
+        el('h3',null,'みんなと同期'),
+        el('p',{class:'note',style:'margin:0'},msg),
+        el('p',{class:'note',style:'margin:0'},'入力した内容は、数秒でほかの人の画面にも反映されます。'),
+        el('div',{class:'btns'},
+          el('button',{type:'button',class:'btn ghost',style:'color:inherit;border-color:currentColor',onclick:()=>{toast('最新の状態を確認しています');pullNow();}},'いますぐ更新'))
+      );
+    });
+    return;
+  }
   document.querySelectorAll('.sharebox').forEach(b=>{
     b.replaceChildren(
       el('h3',null,'みんなと共有'),
@@ -445,7 +489,7 @@ $('payForm').addEventListener('submit',e=>{
   if(!forWho.size){$('fErr').textContent='「誰の分か」を1人以上えらんでください。';return;}
   $('fErr').textContent='';const id='e'+uid(),now=Date.now();
   S.ex[id]={id,n:title||'支払い',a:amount,p:payer,f:[...forWho].sort((a,b)=>a-b),t:now,u:now};
-  $('fTitle').value='';$('fAmount').value='';save();toast('追加しました。終わったら「LINEで送る」で共有してください');
+  $('fTitle').value='';$('fAmount').value='';save();toast(sync.on?'追加しました。みんなの画面にも反映されます':'追加しました。終わったら「LINEで送る」で共有してください');
 });
 $('saveNames').addEventListener('click',()=>{S.nm={v:[...Array(N).keys()].map(i=>$('name'+i).value.trim().slice(0,12)),u:Date.now()};delete $('names').dataset.dirty;$('namesMsg').textContent='保存しました';save();});
 
@@ -453,7 +497,7 @@ $('copyAddr').addEventListener('click',async()=>{try{await navigator.clipboard.w
 
 function renderAll(){renderShop();renderPay();renderShare();}
 window.addEventListener('hashchange',async()=>{await readHash();showView();});
-(async()=>{await readHash();renderAll();renderNow();showView();setInterval(renderNow,30000);})();
+(async()=>{const fromLink=await readHash();renderAll();renderNow();showView();setInterval(renderNow,30000);if(fromLink)schedulePush();startSync();})();
 })();
 </script>
 </body>
